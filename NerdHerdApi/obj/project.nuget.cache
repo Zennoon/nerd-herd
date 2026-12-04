@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "dgSpecHash": "5moSDLfkvAg=",
+  "success": true,
+  "projectFilePath": "/home/yunus/Documents/projects/nerd_herd/NerdHerdApi/NerdHerdApi.csproj",
+  "expectedPackageFiles": [
+    "/home/yunus/.nuget/packages/microsoft.aspnetcore.identity/2.3.14/microsoft.aspnetcore.identity.2.3.14.nupkg.sha512",
+    "/home/yunus/.nuget/packages/microsoft.aspnetcore.identity.entityframeworkcore/10.0.15/microsoft.aspnetcore.identity.entityframeworkcore.10.0.15.nupkg.sha512",
+    "/home/yunus/.nuget/packages/microsoft.aspnetcore.openapi/10.0.15/microsoft.aspnetcore.openapi.10.0.15.nupkg.sha512",
+    "/home/yunus/.nuget/packages/microsoft.entityframeworkcore/10.0.15/microsoft.entityframeworkcore.10.0.15.nupkg.sha512",
+    "/home/yunus/.nuget/packages/microsoft.entityframeworkcore.abstractions/10.0.15/microsoft.entityframeworkcore.abstractions.10.0.15.nupkg.sha512",
+    "/home/yunus/.nuget/packages/microsoft.entityframeworkcore.analyzers/10.0.15/microsoft.entityframeworkcore.analyzers.10.0.15.nupkg.sha512",
+    "/home/yunus/.nuget/packages/microsoft.entityframeworkcore.inmemory/10.0.15/microsoft.entityframeworkcore.inmemory.10.0.15.nupkg.sha512",
+    "/home/yunus/.nuget/packages/microsoft.entityframeworkcore.relational/10.0.15/microsoft.entityframeworkcore.relational.10.0.15.nupkg.sha512",
+    "/home/yunus/.nuget/packages/microsoft.openapi/2.13.0/microsoft.openapi.2.13.0.nupkg.sha512",
+    "/home/yunus/.nuget/packages/npgsql/10.0.4/npgsql.10.0.4.nupkg.sha512",
+    "/home/yunus/.nuget/packages/npgsql.entityframeworkcore.postgresql/10.0.4/npgsql.entityframeworkcore.postgresql.10.0.4.nupkg.sha512",
+    "/home/yunus/.nuget/packages/microsoft.netcore.app.host.linux-x64/10.0.15/microsoft.netcore.app.host.linux-x64.10.0.15.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1510",
+      "level": "Warning",
+      "message": "PackageReference Microsoft.AspNetCore.Identity will not be pruned. This package is automatically available and does not need to be referenced explicitly. Remove the PackageReference item.",
+      "projectPath": "/home/yunus/Documents/projects/nerd_herd/NerdHerdApi/NerdHerdApi.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/yunus/Documents/projects/nerd_herd/NerdHerdApi/NerdHerdApi.csproj",
+      "libraryId": "Microsoft.AspNetCore.Identity",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
+}
