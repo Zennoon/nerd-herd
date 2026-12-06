@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "/home/yunus/Documents/projects/nerd_herd/NerdHerdApi/NerdHerdApi.csproj": {}
+    "/home/yunus/Documents/projects/nerd-herd/NerdHerdApi/NerdHerdApi.csproj": {}
   },
   "projects": {
-    "/home/yunus/Documents/projects/nerd_herd/NerdHerdApi/NerdHerdApi.csproj": {
+    "/home/yunus/Documents/projects/nerd-herd/NerdHerdApi/NerdHerdApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/yunus/Documents/projects/nerd_herd/NerdHerdApi/NerdHerdApi.csproj",
+        "projectUniqueName": "/home/yunus/Documents/projects/nerd-herd/NerdHerdApi/NerdHerdApi.csproj",
         "projectName": "NerdHerdApi",
-        "projectPath": "/home/yunus/Documents/projects/nerd_herd/NerdHerdApi/NerdHerdApi.csproj",
+        "projectPath": "/home/yunus/Documents/projects/nerd-herd/NerdHerdApi/NerdHerdApi.csproj",
         "packagesPath": "/home/yunus/.nuget/packages/",
-        "outputPath": "/home/yunus/Documents/projects/nerd_herd/NerdHerdApi/obj/",
+        "outputPath": "/home/yunus/Documents/projects/nerd-herd/NerdHerdApi/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/home/yunus/.nuget/NuGet/NuGet.Config"
@@ -47,10 +47,6 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
-            "Microsoft.AspNetCore.Identity": {
-              "target": "Package",
-              "version": "[2.3.14, )"
-            },
             "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
               "target": "Package",
               "version": "[10.*, )"
@@ -63,13 +59,27 @@
               "target": "Package",
               "version": "[10.*, )"
             },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.*, )"
+            },
             "Microsoft.EntityFrameworkCore.InMemory": {
               "target": "Package",
               "version": "[10.*, )"
             },
+            "Microsoft.Extensions.AI": {
+              "target": "Package",
+              "version": "[11.0.1, )"
+            },
             "Npgsql.EntityFrameworkCore.PostgreSQL": {
               "target": "Package",
               "version": "[10.*, )"
+            },
+            "Pgvector.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[0.3.0, )"
             }
           },
           "imports": [

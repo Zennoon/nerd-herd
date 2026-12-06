@@ -2,13 +2,14 @@ using Microsoft.AspNetCore.Identity;
 
 namespace NerdHerdApi.Models;
 
-public class Nerd : IdentityUser
+public class Nerd : IdentityUser, IAuditable
 {
     public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
 
     public GenderEnum Gender { get; set; } = GenderEnum.Unspecified;
     public string? UploadedAvatarUrl { get; set; }
-    public string? DefaultAvatarNum { get; set; }
+    public int? DefaultAvatarNum { get; set; }
     public NSFWDisplayEnum NSFWDisplay { get; set; } = NSFWDisplayEnum.Blur;
 
     public ICollection<HerdNerd> HerdNerds { get; set; } = [];

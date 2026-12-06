@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("9fef546a-dcc7-4dd4-ae34-99ea32d27a4b")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("NerdHerdApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c19353426e2b6c7acf7564e00f565db0d8d387d7")]
 [assembly: System.Reflection.AssemblyProductAttribute("NerdHerdApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NerdHerdApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

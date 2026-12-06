@@ -1,10 +1,12 @@
 namespace NerdHerdApi.Models;
 
-public class RoleDemotion
+public class RoleDemotion: IAuditable
 {
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
     public required int HerdNerdId { get; set; }
     public required HerdNerd HerdNerd { get; set; }
 
-    public required string ModeratorId { get; set; } 
-    public required Nerd Moderator { get; set; }
+    public string? ModeratorId { get; set; } 
+    public Nerd? Moderator { get; set; }
 }

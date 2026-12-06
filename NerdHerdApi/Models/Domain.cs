@@ -1,12 +1,12 @@
 namespace NerdHerdApi.Models;
 
-public class Domain
+public class Domain: IAuditable
 {
     public int Id { get; set; }
     public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
 
     public required string Name { get; set; }
 
-    public ICollection<Topic> Topics { get; set; } = [];
-    public ICollection<HerdDomain> HerdDomains { get; set; } = [];
+    public ICollection<Field> Fields { get; set; } = [];
 }

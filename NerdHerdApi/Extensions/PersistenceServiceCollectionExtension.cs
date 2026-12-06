@@ -15,13 +15,14 @@ public static class PersistenceServiceCollectionExtension
     {
         var provider = configuration["Database:Provider"] ?? "Postgres";
 
+
         if (string.Equals(provider, "Postgres", StringComparison.OrdinalIgnoreCase))
         {
             var connectionString = configuration.GetConnectionString("Postgres")
                 ?? throw new InvalidOperationException("Missing 'Postgres' connection string.");
 
             services.AddDbContext<PostgresNerdHerdDbContext>(options =>
-                options.UseNpgsql(connectionString)
+                options.UseNpgsql(connectionString, o => o.UseVector())
             );
             services.AddScoped<INerdHerdDbContextBase>(sp =>
                 sp.GetRequiredService<PostgresNerdHerdDbContext>()

@@ -84,7 +84,7 @@ public class AuthService(
 
         var token = await _userManager.GenerateChangeEmailTokenAsync(nerd, newEmail);
         return Result<NerdConfirmationTokenDTO>.Ok(
-            new(new NerdDTO(nerd), token)
+            new NerdConfirmationTokenDTO { NerdDTO = new NerdDTO(nerd), Token = token }
         );
     }
 
@@ -97,7 +97,7 @@ public class AuthService(
                 currentNerdResult.ErrorType,
                 currentNerdResult.Error ?? "Logout was unsuccessful."
             );
-        
+
         var nerd = await _userManager.GetUserAsync(currentNerdResult.Data);
         if (nerd is null)
             return Result<NerdConfirmationTokenDTO>.Fail(
@@ -108,7 +108,7 @@ public class AuthService(
         var token = await _userManager.GeneratePasswordResetTokenAsync(nerd);
         return Result<NerdConfirmationTokenDTO>.Ok(
             new NerdConfirmationTokenDTO { NerdDTO = new NerdDTO(nerd), Token = token }
-        ); 
+        );
     }
 
     public async Task<Result<NerdDTO>> LoginNerdAsync(NerdLoginDTO dto)
@@ -205,14 +205,27 @@ public class AuthService(
     {
         var nerd = await _userManager.FindByEmailAsync(email);
 
-        if (nerd is null) return Result<TimeStampedMessageDTO>.Fail(ErrorType.NotFound, "No user found with the given credentials.");
+        if (nerd is null)
+            return Result<TimeStampedMessageDTO>.Fail(
+                ErrorType.NotFound,
+                "No user found with the given credentials."
+            );
 
         var result = await _userManager.ResetPasswordAsync(nerd, token, newPassword);
         if (!result.Succeeded)
         {
-            return Result<TimeStampedMessageDTO>.Fail(ErrorType.BadRequest, string.Join("; ", result.Errors.Select(error => error.Description)));
+            return Result<TimeStampedMessageDTO>.Fail(
+                ErrorType.BadRequest,
+                string.Join("; ", result.Errors.Select(error => error.Description))
+            );
         }
 
-        return Result<TimeStampedMessageDTO>.Ok(new T)
+        return Result<TimeStampedMessageDTO>.Ok(
+            new TimeStampedMessageDTO
+            {
+                Message = "Password has been reset successfully!",
+                TimeStamp = DateTime.UtcNow,
+            }
+        );
     }
 }

@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Identity;
 using NerdHerdApi.Data.DbContexts.Interfaces;
+using NerdHerdApi.Extensions;
 using NerdHerdApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+PersistenceServiceCollectionExtension.AddPersistence(builder.Services, builder.Configuration);
+
 builder.Services.AddIdentity<Nerd, IdentityRole>(options =>
 {
     options.User.RequireUniqueEmail = true;
