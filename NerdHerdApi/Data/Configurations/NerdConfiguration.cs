@@ -17,7 +17,7 @@ public class NerdConfiguration : IEntityTypeConfiguration<Nerd>
         builder.Property(nerd => nerd.UpdatedAt).HasColumnName("updated_at");
         builder.Property(nerd => nerd.Gender).HasColumnName("gender");
         builder.Property(nerd => nerd.UploadedAvatarUrl).HasColumnName("uploaded_avatar_url");
-        builder.Property(nerd => nerd.DefaultAvatarNum).HasColumnName("default_avatar_num");
+        builder.Property(nerd => nerd.DefaultAvatarName).HasColumnName("default_avatar_name");
         builder.Property(nerd => nerd.NSFWDisplay).HasColumnName("nsfw_display");
     }
 }

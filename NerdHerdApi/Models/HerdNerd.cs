@@ -8,10 +8,10 @@ public class HerdNerd: IAuditable
     public required RoleEnum Role { get; set; } = RoleEnum.Member;
 
     public required string NerdId { get; set; }
-    public required Nerd Nerd { get; set; }
+    public Nerd Nerd { get; set; } = null!;
 
     public int HerdId { get; set; }
-    public required Herd Herd { get; set; }
+    public Herd Herd { get; set; } = null!;
 
     public ICollection<Ban> Bans { get; set; } = [];
     public ICollection<RolePromotion> RolePromotions { get; set; } = [];

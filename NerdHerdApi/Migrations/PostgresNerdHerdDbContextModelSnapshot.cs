@@ -1001,9 +1001,9 @@ namespace NerdHerdApi.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("NOW()");
 
-                    b.Property<int?>("DefaultAvatarNum")
-                        .HasColumnType("integer")
-                        .HasColumnName("default_avatar_num");
+                    b.Property<string>("DefaultAvatarName")
+                        .HasColumnType("text")
+                        .HasColumnName("default_avatar_name");
 
                     b.Property<string>("Email")
                         .HasColumnType("text");

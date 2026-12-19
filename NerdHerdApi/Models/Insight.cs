@@ -23,15 +23,26 @@ public class Insight: IAuditable
     public string? RemovedReason { get; set; }
     public DateTime? RemovedAt { get; set; }
 
-    public string? NerdId { get; set; }
-    public Nerd? Nerd { get; set; }
+    public string NerdId { get; set; } = null!;
+    public Nerd Nerd { get; set; } = null!;
 
     public int HerdId { get; set; }
     public Herd Herd { get; set; } = null!;
 
-    public ICollection<Topic> Topics { get; set; } = [];
+    public ICollection<InsightTopic> InsightTopics { get; set; } = [];
     public ICollection<Note> Notes { get; set; } = [];
     public ICollection<InsightReaction> InsightReactions { get; set; } = [];
+
+    public string ToEmbeddingText()
+    {
+        var topicsText = string.Join(", ", InsightTopics.Select(insightTopic => insightTopic.Topic.Name));
+
+        return $"""
+            Title: {Title},
+            Text: {Text},
+            Topics: {topicsText}
+        """;
+    }
 }
 
 public enum InsightStatusEnum

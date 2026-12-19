@@ -18,4 +18,16 @@ public class Herd: IAuditable
     public ICollection<HerdNerd> HerdNerds { get; set; } = [];
     public ICollection<HerdField> HerdFields { get; set; } = [];
     public ICollection<Insight> Insights { get; set; } = [];
+
+
+    public string ToEmbeddingText()
+    {
+        var fieldsText = string.Join(", ", HerdFields.Select(herdField => herdField.Field.Name));
+
+        return $"""
+            Name: {Name},
+            Description: {Description},
+            Fields: {fieldsText}
+        """;
+    }
 }

@@ -9,7 +9,7 @@ public class Nerd : IdentityUser, IAuditable
 
     public GenderEnum Gender { get; set; } = GenderEnum.Unspecified;
     public string? UploadedAvatarUrl { get; set; }
-    public int? DefaultAvatarNum { get; set; }
+    public string? DefaultAvatarName { get; set; }
     public NSFWDisplayEnum NSFWDisplay { get; set; } = NSFWDisplayEnum.Blur;
 
     public ICollection<HerdNerd> HerdNerds { get; set; } = [];

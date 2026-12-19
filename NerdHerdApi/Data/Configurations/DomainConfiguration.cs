@@ -10,6 +10,7 @@ public class DomainConfiguration : IEntityTypeConfiguration<Domain>
     {
         builder.ToTable("domains");
 
+        builder.Property(domain => domain.Name).UseCollation("case_insensitive");
         builder.HasIndex(domain => domain.Name).IsUnique();
         builder.Property(domain => domain.CreatedAt).HasDefaultValueSql("NOW()");
         builder.Property(domain => domain.UpdatedAt).HasDefaultValueSql("NOW()");

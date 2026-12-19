@@ -15,7 +15,7 @@ public class InsightConfiguration : IEntityTypeConfiguration<Insight>
         builder.Property(insight => insight.Title).HasMaxLength(192);
         builder.Property(insight => insight.Text).HasMaxLength(4096);
         builder.Property(insight => insight.RemovedReason).HasMaxLength(512);
-        builder.Property(insight => insight.Embedding).HasColumnType("vector(1536)");
+        builder.Property(insight => insight.Embedding).HasColumnType("vector(768)");
         builder
             .HasIndex(insight => insight.Embedding)
             .HasMethod("hnsw")

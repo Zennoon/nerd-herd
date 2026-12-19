@@ -30,4 +30,6 @@ public class NerdRegistrationDTO
     [Image]
     [DataType(DataType.Upload)]
     public IFormFile? UploadedAvatar { get; set; }
+
+    public string? DefaultAvatarName { get; set; }
 }

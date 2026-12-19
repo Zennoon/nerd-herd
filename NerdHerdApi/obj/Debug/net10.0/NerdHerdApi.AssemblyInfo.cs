@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NerdHerdApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c19353426e2b6c7acf7564e00f565db0d8d387d7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9a063f04719971406e7572c887abfde4fb2196da")]
 [assembly: System.Reflection.AssemblyProductAttribute("NerdHerdApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NerdHerdApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

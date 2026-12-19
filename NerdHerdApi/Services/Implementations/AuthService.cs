@@ -1,9 +1,12 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using NerdHerdApi.Data.DbContexts.Interfaces;
 using NerdHerdApi.Data.DTOs.Nerd;
 using NerdHerdApi.Data.DTOs.Response;
 using NerdHerdApi.Models;
 using NerdHerdApi.Services.Interfaces;
+using NerdHerdApi.Settings;
 using NerdHerdApi.Shared;
 
 namespace NerdHerdApi.Services.Implementations;
@@ -11,12 +14,18 @@ namespace NerdHerdApi.Services.Implementations;
 public class AuthService(
     UserManager<Nerd> userManager,
     SignInManager<Nerd> signInManager,
-    ICurrentUserService currentUserService
+    INerdHerdDbContextBase nerdHerdDbContextBase,
+    ICurrentNerdService currentNerdService,
+    IImageCDNService imageCDNService,
+    DefaultImagesSettings imagesSettings
 ) : IAuthService
 {
     private readonly UserManager<Nerd> _userManager = userManager;
     private readonly SignInManager<Nerd> _signInManager = signInManager;
-    private readonly ICurrentUserService _currentUserService = currentUserService;
+    private readonly INerdHerdDbContextBase _dbContext = nerdHerdDbContextBase;
+    private readonly ICurrentNerdService _currentNerdService = currentNerdService;
+    private readonly IImageCDNService _imageCDNService = imageCDNService;
+    private readonly DefaultImagesSettings _imagesSettings = imagesSettings;
 
     public async Task<Result<NerdDTO>> ChangeNerdEmailAsync(
         string userId,
@@ -24,7 +33,26 @@ public class AuthService(
         string token
     )
     {
-        throw new NotImplementedException();
+        var nerd = await _userManager.FindByIdAsync(userId);
+
+        if (nerd is not null)
+        {
+            var result = await _userManager.ChangeEmailAsync(nerd, email, token);
+
+            if (result.Succeeded)
+            {
+                nerd = await _userManager.FindByIdAsync(userId);
+
+                if (nerd is not null)
+                    return Result<NerdDTO>.Ok(new(nerd, _imagesSettings));
+            }
+            return Result<NerdDTO>.Fail(
+                ErrorType.BadRequest,
+                string.Join("; ", result.Errors.Select(error => error.Description))
+            );
+        }
+
+        return Result<NerdDTO>.Fail(ErrorType.NotFound, "User not found.");
     }
 
     public async Task<Result<NerdDTO>> ConfirmNerdEmailAsync(string email, string token)
@@ -47,34 +75,25 @@ public class AuthService(
             );
         }
 
-        return Result<NerdDTO>.Ok(new NerdDTO(nerd));
+        return Result<NerdDTO>.Ok(new NerdDTO(nerd, _imagesSettings));
     }
 
-    public Task<Result<TimeStampedMessageDTO>> DeleteNerdAsync()
+    public async Task<Result<NerdConfirmationTokenDTO>> GetChangeEmailTokenAsync(string newEmail)
     {
-        throw new NotImplementedException();
-    }
+        var nerdResult = await _currentNerdService.GetCurrentNerdAsync();
+        if (!nerdResult.Success)
+        {
+            return Result<NerdConfirmationTokenDTO>.Fail(ErrorType.Unauthorized, "Please login and try again.");
+        }
 
-    public async Task<Result<NerdConfirmationTokenDTO>> GetChangeEmailTokenAsync(
-        ClaimsPrincipal user,
-        string newEmail
-    )
-    {
-        var currentNerdResult = _currentUserService.GetCurrentUser();
-
-        if (!currentNerdResult.Success)
+        var nerd = nerdResult.Data;
+        if (newEmail == nerd.Email)
+        {
             return Result<NerdConfirmationTokenDTO>.Fail(
-                currentNerdResult.ErrorType,
-                currentNerdResult.Error ?? "Please make sure you are logged in and try again."
+                ErrorType.BadRequest,
+                "The provided email is already set to your account."
             );
-
-        var nerd = await _userManager.GetUserAsync(currentNerdResult.Data);
-        if (nerd is null)
-            return Result<NerdConfirmationTokenDTO>.Fail(
-                ErrorType.Forbidden,
-                "You must be signed in."
-            );
-
+        }
         var existingNerd = await _userManager.FindByEmailAsync(newEmail);
         if (existingNerd is not null)
             return Result<NerdConfirmationTokenDTO>.Fail(
@@ -84,30 +103,47 @@ public class AuthService(
 
         var token = await _userManager.GenerateChangeEmailTokenAsync(nerd, newEmail);
         return Result<NerdConfirmationTokenDTO>.Ok(
-            new NerdConfirmationTokenDTO { NerdDTO = new NerdDTO(nerd), Token = token }
+            new NerdConfirmationTokenDTO { NerdDTO = new NerdDTO(nerd, _imagesSettings), Token = token }
         );
+    }
+
+    public async Task<Result<NerdConfirmationTokenDTO>> GetConfirmEmailTokenAsync(NerdLoginDTO dto)
+    {
+        var nerd = await _userManager.FindByEmailAsync(dto.Email);
+
+        if (nerd is not null)
+        {
+            if (!nerd.EmailConfirmed)
+            {
+                var token = await _userManager.GenerateEmailConfirmationTokenAsync(nerd);
+
+                return Result<NerdConfirmationTokenDTO>.Ok(
+                    new NerdConfirmationTokenDTO { NerdDTO = new NerdDTO(nerd, _imagesSettings), Token = token }
+                );
+            }
+
+            return Result<NerdConfirmationTokenDTO>.Fail(
+                ErrorType.Forbidden,
+                "Your email has already been confirmed."
+            );
+        }
+
+        return Result<NerdConfirmationTokenDTO>.Fail(ErrorType.NotFound, "User not found.");
     }
 
     public async Task<Result<NerdConfirmationTokenDTO>> GetPasswordResetTokenAsync(string email)
     {
-        var currentNerdResult = _currentUserService.GetCurrentUser();
+        var nerdResult = await _currentNerdService.GetCurrentNerdAsync();
+        if (!nerdResult.Success)
+        {
+            return Result<NerdConfirmationTokenDTO>.Fail(ErrorType.Unauthorized, "Please login and try again.");
+        }
 
-        if (!currentNerdResult.Success)
-            return Result<NerdConfirmationTokenDTO>.Fail(
-                currentNerdResult.ErrorType,
-                currentNerdResult.Error ?? "Logout was unsuccessful."
-            );
-
-        var nerd = await _userManager.GetUserAsync(currentNerdResult.Data);
-        if (nerd is null)
-            return Result<NerdConfirmationTokenDTO>.Fail(
-                ErrorType.Forbidden,
-                "You must be signed in."
-            );
+        var nerd = nerdResult.Data;
 
         var token = await _userManager.GeneratePasswordResetTokenAsync(nerd);
         return Result<NerdConfirmationTokenDTO>.Ok(
-            new NerdConfirmationTokenDTO { NerdDTO = new NerdDTO(nerd), Token = token }
+            new NerdConfirmationTokenDTO { NerdDTO = new NerdDTO(nerd, _imagesSettings), Token = token }
         );
     }
 
@@ -140,20 +176,18 @@ public class AuthService(
                 return Result<NerdDTO>.Fail(ErrorType.Unauthorized, "Invalid credentials.");
             }
 
-            return Result<NerdDTO>.Ok(new NerdDTO(nerd));
+            return Result<NerdDTO>.Ok(new NerdDTO(nerd, _imagesSettings));
         }
         return Result<NerdDTO>.Fail(ErrorType.Unauthorized, "Invalid credentials.");
     }
 
     public async Task<Result<TimeStampedMessageDTO>> LogoutNerdAsync()
     {
-        var currentNerdResult = _currentUserService.GetCurrentUser();
-
-        if (!currentNerdResult.Success)
-            return Result<TimeStampedMessageDTO>.Fail(
-                currentNerdResult.ErrorType,
-                currentNerdResult.Error ?? "Logout was unsuccessful."
-            );
+        var nerdResult = await _currentNerdService.GetCurrentNerdAsync();
+        if (!nerdResult.Success)
+        {
+            return Result<TimeStampedMessageDTO>.Fail(ErrorType.Unauthorized, "Please login and try again.");
+        }
 
         await _signInManager.SignOutAsync();
         return Result<TimeStampedMessageDTO>.Ok(
@@ -167,10 +201,12 @@ public class AuthService(
 
     public async Task<Result<NerdConfirmationTokenDTO>> RegisterNerdAsync(NerdRegistrationDTO dto)
     {
-        var existingUser = await _userManager.FindByEmailAsync(dto.Email);
-        if (existingUser is not null)
+        var userWithSameEmail = await _userManager.FindByEmailAsync(dto.Email);
+        var userWithSameUsername = await _userManager.FindByNameAsync(dto.Username);
+
+        if (userWithSameEmail is not null || userWithSameUsername is not null)
             return Result<NerdConfirmationTokenDTO>.Fail(
-                ErrorType.BadRequest,
+                ErrorType.Conflict,
                 "A user with the given credentials already exists."
             );
 
@@ -180,6 +216,7 @@ public class AuthService(
             UserName = dto.Username,
             Gender = dto.Gender,
             NSFWDisplay = dto.NSFWDisplay,
+            DefaultAvatarName = dto.DefaultAvatarName,
         };
         var result = await _userManager.CreateAsync(nerd, dto.Password);
 
@@ -191,9 +228,20 @@ public class AuthService(
             );
         }
 
+        if (dto.UploadedAvatar is not null)
+        {
+            var uploadResult = await _imageCDNService.UploadNerdAvatarAsync(dto.UploadedAvatar, nerd.Id);
+
+            if (uploadResult.Success)
+            {
+                nerd.UploadedAvatarUrl = uploadResult.Data;
+                await _userManager.UpdateAsync(nerd);
+            }
+        }
+
         var token = await _userManager.GenerateEmailConfirmationTokenAsync(nerd);
         return Result<NerdConfirmationTokenDTO>.Ok(
-            new NerdConfirmationTokenDTO { NerdDTO = new NerdDTO(nerd), Token = token }
+            new NerdConfirmationTokenDTO { NerdDTO = new NerdDTO(nerd, _imagesSettings), Token = token }
         );
     }
 

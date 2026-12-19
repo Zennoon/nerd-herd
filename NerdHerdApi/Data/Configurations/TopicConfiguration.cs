@@ -10,10 +10,11 @@ public class TopicConfiguration : IEntityTypeConfiguration<Topic>
     {
         builder.ToTable("topics");
 
+        builder.Property(topic => topic.Name).UseCollation("case_insensitive");
         builder.HasIndex(topic => new { topic.Name, topic.FieldId }).IsUnique();
         builder.Property(topic => topic.CreatedAt).HasDefaultValueSql("NOW()");
         builder.Property(topic => topic.UpdatedAt).HasDefaultValueSql("NOW()");
-        builder.Property(topic => topic.Embedding).HasColumnType("vector(1536)");
+        builder.Property(topic => topic.Embedding).HasColumnType("vector(768)");
         builder
             .HasIndex(topic => topic.Embedding)
             .HasMethod("hnsw")

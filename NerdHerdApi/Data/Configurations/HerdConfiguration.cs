@@ -10,11 +10,12 @@ public class HerdConfiguration : IEntityTypeConfiguration<Herd>
     {
         builder.ToTable("herds");
 
+        builder.Property(herd => herd.Name).UseCollation("case_insensitive");
         builder.HasIndex(herd => herd.Name).IsUnique();
         builder.Property(herd => herd.CreatedAt).HasDefaultValueSql("NOW()");
         builder.Property(herd => herd.UpdatedAt).HasDefaultValueSql("NOW()");
         builder.Property(herd => herd.Description).HasMaxLength(512);
-        builder.Property(herd => herd.Embedding).HasColumnType("vector(1536)");
+        builder.Property(herd => herd.Embedding).HasColumnType("vector(768)");
         builder
             .HasIndex(herd => herd.Embedding)
             .HasMethod("hnsw")

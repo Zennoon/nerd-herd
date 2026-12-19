@@ -10,10 +10,11 @@ public class FieldCOnfiguration : IEntityTypeConfiguration<Field>
     {
         builder.ToTable("fields");
 
+        builder.Property(field => field.Name).UseCollation("case_insensitive");
         builder.HasIndex(field => field.Name).IsUnique();
         builder.Property(field => field.CreatedAt).HasDefaultValueSql("NOW()");
         builder.Property(field => field.UpdatedAt).HasDefaultValueSql("NOW()");
-        builder.Property(field => field.Embedding).HasColumnType("vector(1536)");
+        builder.Property(field => field.Embedding).HasColumnType("vector(768)");
         builder
             .HasIndex(field => field.Embedding)
             .HasMethod("hnsw")

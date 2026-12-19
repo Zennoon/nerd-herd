@@ -1,6 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using NerdHerdApi.Data.DbContexts.Implementations;
 using NerdHerdApi.Data.DbContexts.Interfaces;
 
@@ -14,7 +12,6 @@ public static class PersistenceServiceCollectionExtension
     )
     {
         var provider = configuration["Database:Provider"] ?? "Postgres";
-
 
         if (string.Equals(provider, "Postgres", StringComparison.OrdinalIgnoreCase))
         {

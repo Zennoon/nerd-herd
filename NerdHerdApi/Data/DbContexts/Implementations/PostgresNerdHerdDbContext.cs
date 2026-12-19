@@ -9,6 +9,7 @@ public class PostgresNerdHerdDbContext(DbContextOptions<PostgresNerdHerdDbContex
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresExtension("vector");
+        modelBuilder.HasCollation("case_insensitive",  locale: "en-u-ks-primary", provider: "icu", deterministic: false);
 
         base.OnModelCreating(modelBuilder);
     }
