@@ -50,6 +50,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ICurrentNerdService, CurrentNerdService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IImageCDNService, CloudinaryImageCDNService>();
+builder.Services.AddScoped<IModerationAPIService, ModerationAPIService>();
 builder.Services.AddControllers();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

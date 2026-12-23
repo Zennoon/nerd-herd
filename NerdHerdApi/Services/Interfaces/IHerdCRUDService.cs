@@ -14,8 +14,8 @@ public interface IHerdCRUDService
 
 
     // Create services
-    Task<Result<HerdDTO>> CreateHerdAsync(HerdCreationDTO dto);
+    Task<Result<HerdDTO>> CreateHerdAsync(HerdCreationOrUpdateDTO dto);
 
     // Update services
-    Task<Result<HerdDTO>> UpdateHerdAsync(int id, HerdUpdateDTO dto);
+    Task<Result<HerdDTO>> UpdateHerdAsync(int id, HerdCreationOrUpdateDTO dto);
 }

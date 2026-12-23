@@ -1,4 +1,5 @@
 using NerdHerdApi.Data.DTOs.Insight;
+using NerdHerdApi.Data.DTOs.Moderation;
 using NerdHerdApi.Models;
 using NerdHerdApi.Shared;
 
@@ -11,8 +12,9 @@ public interface IInsightService
     Task<Result<InsightDTO>> GetInsightByIdAsync(int id);
 
     // Create Services
-    Task<Result<InsightDTO>> CreateInsightAsync(int herdId, InsightCreationDTO dto);
+    Task<Result<InsightHerdAlignmentResponseDTO>> CheckInsightHerdAlignmentAsync(int herdId, InsightCreationOrUpdateDTO dto);
+    Task<Result<InsightDTO>> CreateInsightAsync(int herdId, InsightCreationOrUpdateDTO dto);
 
     // Update services
-    Task<Result<InsightDTO>> UpdateInsightAsync(int insightId, InsightUpdateDTO dto);
+    Task<Result<InsightDTO>> UpdateInsightAsync(int insightId, InsightCreationOrUpdateDTO dto);
 }

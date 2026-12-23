@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using NerdHerdApi.Data.DbContexts.Interfaces;
 using NerdHerdApi.Data.DTOs.Herd;
+using NerdHerdApi.Data.DTOs.Moderation;
 using NerdHerdApi.Models;
 using NerdHerdApi.Services.Interfaces;
 using NerdHerdApi.Settings;
@@ -15,6 +16,7 @@ public class HerdCRUDService(
     INerdHerdDbContextBase dbContext,
     ICurrentNerdService currentNerdService,
     IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
+    IModerationAPIService moderationAPIService,
     IImageCDNService imageCDNService,
     DefaultImagesSettings imagesSettings
 ) : IHerdCRUDService
@@ -23,10 +25,11 @@ public class HerdCRUDService(
     private readonly ICurrentNerdService _currentNerdService = currentNerdService;
     private readonly IEmbeddingGenerator<string, Embedding<float>> _embeddingGenerator =
         embeddingGenerator;
+    private readonly IModerationAPIService _moderationAPIService = moderationAPIService;
     private readonly IImageCDNService _imageCDNService = imageCDNService;
     private readonly DefaultImagesSettings _imagesSettings = imagesSettings;
 
-    public async Task<Result<HerdDTO>> CreateHerdAsync(HerdCreationDTO dto)
+    public async Task<Result<HerdDTO>> CreateHerdAsync(HerdCreationOrUpdateDTO dto)
     {
         var nerdResult = await _currentNerdService.GetCurrentNerdAsync();
         if (!nerdResult.Success)
@@ -36,10 +39,38 @@ public class HerdCRUDService(
 
         var nerd = nerdResult.Data;
 
+        var nsfwDetectionResult = await _moderationAPIService.DetectHerdNSFW(dto);
+        if (!nsfwDetectionResult.Success)
+        {
+            return Result<HerdDTO>.Fail(
+                ErrorType.ServerError,
+                $"An error was encountered while contacting the moderation service: {nsfwDetectionResult.Error}"
+            );
+        }
+
+        var nsfwDetectionInterpretation = InterpretNSFWDetectionResult(nsfwDetectionResult.Data);
+
+        if (nsfwDetectionInterpretation.ModerationStatus == ModerationStatusEnum.Reject)
+        {
+            var message = "Either the provided text or image was found to violate our policy.";
+            if (nsfwDetectionInterpretation.Labels.Count > 0)
+            {
+                message +=
+                    $" Found labels: {string.Join(", ", nsfwDetectionInterpretation.Labels)}";
+            }
+            return Result<HerdDTO>.Fail(ErrorType.BadRequest, message);
+        }
+
         var existingHerd = await _dbContext
             .Herds.Where(herd => herd.Name == dto.Name)
             .FirstOrDefaultAsync();
-        if (existingHerd is not null) { }
+        if (existingHerd is not null)
+        {
+            return Result<HerdDTO>.Fail(
+                ErrorType.Conflict,
+                $"A herd with the given name: {dto.Name} already exists."
+            );
+        }
 
         await using var tx = await _dbContext.Database.BeginTransactionAsync();
         var herd = (
@@ -67,27 +98,19 @@ public class HerdCRUDService(
             }
         }
 
-        List<string> fieldNames = [];
         foreach (var fieldId in dto.FieldIds)
         {
             var field = await _dbContext.Fields.FindAsync(fieldId);
 
-            if (field is null)
+            if (field is not null)
             {
-                await tx.RollbackAsync();
-                return Result<HerdDTO>.Fail(
-                    ErrorType.NotFound,
-                    $"No field was found with ID: {fieldId}"
+                _dbContext.HerdFields.Add(
+                    new HerdField() { HerdId = herd.Id, FieldId = field.Id }
                 );
             }
-
-            var herdField = await _dbContext.HerdFields.AddAsync(
-                new HerdField() { HerdId = herd.Id, FieldId = field.Id }
-            );
-            fieldNames.Add(field.Name);
         }
 
-        var herdNerd = await _dbContext.HerdNerds.AddAsync(
+        _dbContext.HerdNerds.Add(
             new HerdNerd()
             {
                 NerdId = nerd.Id,
@@ -180,7 +203,7 @@ public class HerdCRUDService(
         ]);
     }
 
-    public async Task<Result<HerdDTO>> UpdateHerdAsync(int id, HerdUpdateDTO dto)
+    public async Task<Result<HerdDTO>> UpdateHerdAsync(int id, HerdCreationOrUpdateDTO dto)
     {
         var nerdResult = await _currentNerdService.GetCurrentNerdAsync();
         if (!nerdResult.Success)
@@ -189,7 +212,27 @@ public class HerdCRUDService(
         }
 
         var nerd = nerdResult.Data;
+        var nsfwDetectionResult = await _moderationAPIService.DetectHerdNSFW(dto);
+        if (!nsfwDetectionResult.Success)
+        {
+            return Result<HerdDTO>.Fail(
+                ErrorType.ServerError,
+                $"An error was encountered while contacting the moderation service: {nsfwDetectionResult.Error}"
+            );
+        }
 
+        var nsfwDetectionInterpretation = InterpretNSFWDetectionResult(nsfwDetectionResult.Data);
+
+        if (nsfwDetectionInterpretation.ModerationStatus == ModerationStatusEnum.Reject)
+        {
+            var message = "Either the provided text or image was found to violate our policy.";
+            if (nsfwDetectionInterpretation.Labels.Count > 0)
+            {
+                message +=
+                    $" Found labels: {string.Join(", ", nsfwDetectionInterpretation.Labels)}";
+            }
+            return Result<HerdDTO>.Fail(ErrorType.BadRequest, message);
+        }
         var herd = await _dbContext.Herds.FindAsync(id);
         if (herd is null)
         {
@@ -244,8 +287,23 @@ public class HerdCRUDService(
 
         var embedding = await _embeddingGenerator.GenerateAsync(herd.ToEmbeddingText());
         herd.Embedding = new Vector(embedding.Vector);
-    
+
         await _dbContext.SaveChangesAsync();
         return Result<HerdDTO>.Ok(new HerdDTO(herd, _imagesSettings));
+    }
+
+    private NSFWDetectionInterpretationDTO InterpretNSFWDetectionResult(
+        NSFWDetectionResponseDTO dto
+    )
+    {
+        if (dto.OmniResult.IsFlagged)
+        {
+            return new()
+            {
+                ModerationStatus = ModerationStatusEnum.Reject,
+                Labels = dto.OmniResult.Categories.Select(category => category.Key).ToList(),
+            };
+        }
+        return new() { ModerationStatus = ModerationStatusEnum.Accept };
     }
 }

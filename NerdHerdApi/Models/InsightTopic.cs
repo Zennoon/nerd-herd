@@ -6,8 +6,8 @@ public class InsightTopic: IAuditable
     public DateTime UpdatedAt { get; set; }
 
     public int InsightId { get; set; }
-    public required Insight Insight { get; set; }
+    public Insight Insight { get; set; } = null!;
 
     public int TopicId { get; set; }
-    public required Topic Topic { get; set; }
+    public Topic Topic { get; set; } = null!;
 }

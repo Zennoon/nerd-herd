@@ -3,7 +3,7 @@ using NerdHerdApi.Validation;
 
 namespace NerdHerdApi.Data.DTOs.Insight;
 
-public class InsightCreationDTO
+public class InsightCreationOrUpdateDTO
 {
     [Required(ErrorMessage = "A valid title is required.")]
     public required string Title { get; set; }
@@ -12,8 +12,11 @@ public class InsightCreationDTO
     public string? Text { get; set; }
 
     public bool IsNSFW { get; set; } = false;
+    
+    public List<int> TopicIds { get; set; } = [];
 
     [Image]
     [DataType(DataType.Upload)]
     public IFormFile? UploadedImage { get; set; }
+
 }
