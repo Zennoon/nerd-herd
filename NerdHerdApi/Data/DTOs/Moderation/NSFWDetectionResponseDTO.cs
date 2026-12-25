@@ -36,7 +36,7 @@ public class NSFWDetectionResponseDTO
     public OmniResult OmniResult { get; set; } = null!;
 
     [JsonPropertyName("clip")]
-    public ClipResult ClipResult { get; set; } = null!;
+    public ClipResult? ClipResult { get; set; }
 
     [JsonPropertyName("detoxify")]
     public DetoxifyResult DetoxifyResult { get; set; } = null!;

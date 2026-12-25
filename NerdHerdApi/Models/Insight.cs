@@ -1,8 +1,9 @@
+using System.Linq.Expressions;
 using Pgvector;
 
 namespace NerdHerdApi.Models;
 
-public class Insight: IAuditable
+public class Insight : IAuditable
 {
     public int Id { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -18,7 +19,7 @@ public class Insight: IAuditable
     public bool IsAutoFlaggedNSFW { get; set; } = false;
     public float? NSFWConfidenceScore { get; set; }
 
-    public InsightStatusEnum Status { get; set; }
+    public StatusEnum Status { get; set; }
 
     public string? RemovedReason { get; set; }
     public DateTime? RemovedAt { get; set; }
@@ -33,22 +34,22 @@ public class Insight: IAuditable
     public ICollection<Note> Notes { get; set; } = [];
     public ICollection<InsightReaction> InsightReactions { get; set; } = [];
 
+    public static Expression<Func<Insight, int>> KudosCountExpr =>
+        insight => insight.InsightReactions.Count(reaction => reaction.Reaction == Reaction.Kudos);
+    public static Expression<Func<Insight, int>> CritsCountExpr =>
+        insight => insight.InsightReactions.Count(reaction => reaction.Reaction == Reaction.Crit);
+
     public string ToEmbeddingText()
     {
-        var topicsText = string.Join(", ", InsightTopics.Select(insightTopic => insightTopic.Topic.Name));
+        var topicsText = string.Join(
+            ", ",
+            InsightTopics.Select(insightTopic => insightTopic.Topic.Name)
+        );
 
         return $"""
-            Title: {Title},
-            Text: {Text},
-            Topics: {topicsText}
-        """;
+                Title: {Title},
+                Text: {Text},
+                Topics: {topicsText}
+            """;
     }
-}
-
-public enum InsightStatusEnum
-{
-    Active,
-    PendingModeration,
-    RemovedByModerator,
-    DeletedByNerd,
 }

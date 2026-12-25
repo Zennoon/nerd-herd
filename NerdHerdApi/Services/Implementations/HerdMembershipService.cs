@@ -1,3 +1,4 @@
+using System.Data.Entity;
 using NerdHerdApi.Data.DbContexts.Interfaces;
 using NerdHerdApi.Data.DTOs.Herd;
 using NerdHerdApi.Data.DTOs.Response;
@@ -82,6 +83,15 @@ public class HerdMembershipService(
 
         _dbContext.HerdNerds.Remove(herdNerd);
         await _dbContext.SaveChangesAsync();
+
+        var herdNerdCount = await _dbContext.HerdNerds.CountAsync(herdNerd =>
+            herdNerd.HerdId == herdId
+        );
+        if (herdNerdCount <= 0)
+        {
+            _dbContext.Herds.Remove(herdNerd.Herd);
+            await _dbContext.SaveChangesAsync();
+        }
         return Result<TimeStampedMessageDTO>.Ok(
             new TimeStampedMessageDTO
             {

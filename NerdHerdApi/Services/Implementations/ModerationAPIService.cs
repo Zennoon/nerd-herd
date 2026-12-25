@@ -1,6 +1,7 @@
 using NerdHerdApi.Data.DTOs.Herd;
 using NerdHerdApi.Data.DTOs.Insight;
 using NerdHerdApi.Data.DTOs.Moderation;
+using NerdHerdApi.Data.DTOs.Note;
 using NerdHerdApi.Services.Interfaces;
 using NerdHerdApi.Shared;
 
@@ -62,6 +63,27 @@ public class ModerationAPIService(HttpClient httpClient) : IModerationAPIService
 
         var response = await _httpClient.PostAsync(
             "/insights/detect_nsfw",
+            form.ToMultipartContent()
+        );
+
+        if (response.IsSuccessStatusCode)
+        {
+            var responseData = await response.Content.ReadFromJsonAsync<NSFWDetectionResponseDTO>();
+            return Result<NSFWDetectionResponseDTO>.Ok(responseData!);
+        }
+
+        return Result<NSFWDetectionResponseDTO>.Fail(
+            ErrorType.ServerError,
+            await response.Content.ReadAsStringAsync()
+        );
+    }
+
+    public async Task<Result<NSFWDetectionResponseDTO>> DetectNoteNSFW(NoteCreationOrUpdateDTO dto)
+    {
+        var form = new NoteNSFWDetectionRequestDTO(dto);
+
+        var response = await _httpClient.PostAsync(
+            "/notes/detect_nsfw",
             form.ToMultipartContent()
         );
 

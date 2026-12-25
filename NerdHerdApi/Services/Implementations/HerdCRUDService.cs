@@ -104,9 +104,7 @@ public class HerdCRUDService(
 
             if (field is not null)
             {
-                _dbContext.HerdFields.Add(
-                    new HerdField() { HerdId = herd.Id, FieldId = field.Id }
-                );
+                _dbContext.HerdFields.Add(new HerdField() { HerdId = herd.Id, FieldId = field.Id });
             }
         }
 
@@ -200,6 +198,38 @@ public class HerdCRUDService(
 
         return Result<List<HerdDTO>>.Ok([
             .. matchingHerds.Select(herd => new HerdDTO(herd, _imagesSettings)),
+        ]);
+    }
+
+    public async Task<Result<List<HerdNerdDTO>>> GetMyHerdsAsync(
+        string q = "",
+        int page = 0,
+        int pageSize = 10
+    )
+    {
+        var nerdResult = await _currentNerdService.GetCurrentNerdAsync();
+        if (!nerdResult.Success)
+        {
+            return Result<List<HerdNerdDTO>>.Fail(
+                ErrorType.Unauthorized,
+                "Please login and try again."
+            );
+        }
+
+        var nerd = nerdResult.Data;
+        var queryEmbedding = await _embeddingGenerator.GenerateAsync(q);
+        var queryVector = new Vector(queryEmbedding.Vector);
+        var herdNerds = await _dbContext
+            .HerdNerds.Where(herdNerd =>
+                herdNerd.NerdId == nerd.Id && herdNerd.Herd.Embedding != null
+            )
+            .OrderBy(herdNerd => herdNerd.Herd.Embedding!.CosineDistance(queryVector))
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return Result<List<HerdNerdDTO>>.Ok([
+            .. herdNerds.Select(herdNerd => new HerdNerdDTO(herdNerd, _imagesSettings)),
         ]);
     }
 

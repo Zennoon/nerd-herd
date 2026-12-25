@@ -4,7 +4,7 @@ using NerdHerdApi.Settings;
 
 namespace NerdHerdApi.Data.DTOs.Herd;
 
-public class HerdNerdDTO(HerdNerd herdNerd, DefaultImagesSettings imagesSettings)
+public class HerdNerdDTO(Models.HerdNerd herdNerd, DefaultImagesSettings imagesSettings)
 {
     public DateTime CreatedAt { get; set; }
     public NerdDTO Nerd { get; set; } = new(herdNerd.Nerd, imagesSettings);

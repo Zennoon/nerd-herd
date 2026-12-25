@@ -6,6 +6,7 @@ namespace NerdHerdApi.Services.Interfaces;
 public interface IHerdCRUDService
 {
     // Read services
+    Task<Result<List<HerdNerdDTO>>> GetMyHerdsAsync(string q = "", int page = 0, int pageSize = 10);
     Task<Result<List<HerdDTO>>> GetHerdsAsync(string q = "", int page = 1, int pageSize = 10);
     Task<Result<List<HerdDTO>>> GetHerdsByFieldsAsync(List<int> fieldIds, int page = 1, int pageSize = 10);
     Task<Result<HerdDTO>> GetHerdByIdAsync(int herdId);

@@ -1,3 +1,4 @@
+using LinqKit;
 using NerdHerdApi.Data.DTOs.Herd;
 using NerdHerdApi.Data.DTOs.Nerd;
 using NerdHerdApi.Data.DTOs.Topic;
@@ -16,7 +17,10 @@ public class InsightDTO(Models.Insight insight, DefaultImagesSettings imagesSett
     public bool IsNSFW { get; set; } = insight.IsNSFW;
     public bool IsAutoFlaggedNSFW { get; set; } = insight.IsAutoFlaggedNSFW;
     public float? NSFWConfidenceScore { get; set; } = insight.NSFWConfidenceScore;
-    public InsightStatusEnum Status { get; set; } = insight.Status;
+    public int Kudos { get; set; } = Models.Insight.KudosCountExpr.Invoke(insight);
+    public int Crits { get; set; } = Models.Insight.CritsCountExpr.Invoke(insight);
+
+    public StatusEnum Status { get; set; } = insight.Status;
     public string? RemovedReason { get; set; } = insight.RemovedReason;
     public DateTime? RemovedAt { get; set; } = insight.RemovedAt;
     public NerdDTO? Nerd { get; set; } =

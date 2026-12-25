@@ -1,12 +1,11 @@
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Identity;
-using NerdHerdApi.Data.Configurations;
 using NerdHerdApi.Data.DbContexts.Interfaces;
 using NerdHerdApi.Extensions;
 using NerdHerdApi.Models;
 using NerdHerdApi.Services.Implementations;
 using NerdHerdApi.Services.Interfaces;
 using NerdHerdApi.Settings;
-using NerdHerdApi.Shared;
 using OllamaSharp;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -46,11 +45,28 @@ builder.Services.AddEmbeddingGenerator(
     new OllamaApiClient(new Uri("http://localhost:11434/"), "nomic-embed-text")
 );
 
+builder.Services.AddHttpClient<IModerationAPIService, ModerationAPIService>(client =>
+{
+    client.BaseAddress = new Uri(
+        builder.Configuration["ModerationAPI:BaseUrl"] ?? "http://localhost:8000"
+    );
+    client.DefaultRequestHeaders.Accept.Add(
+        new MediaTypeWithQualityHeaderValue("application/json")
+    );
+});
+
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ICurrentNerdService, CurrentNerdService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IImageCDNService, CloudinaryImageCDNService>();
-builder.Services.AddScoped<IModerationAPIService, ModerationAPIService>();
+builder.Services.AddScoped<INerdService, NerdService>();
+builder.Services.AddScoped<IHerdCRUDService, HerdCRUDService>();
+builder.Services.AddScoped<IHerdMembershipService, HerdMembershipService>();
+builder.Services.AddScoped<IHerdModerationService, HerdModerationService>();
+builder.Services.AddScoped<IInsightService, InsightService>();
+builder.Services.AddScoped<INoteService, NoteService>();
+builder.Services.AddScoped<IInsightReactionService, InsightReactionService>();
+builder.Services.AddScoped<INoteReactionService, NoteReactionService>();
 builder.Services.AddControllers();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

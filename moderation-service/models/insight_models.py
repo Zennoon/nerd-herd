@@ -22,6 +22,10 @@ class InsightNSFWCheckRequest(BaseModel):
     insight_image: UploadFile | None = None
 
 
+class NoteNSFWCheckRequest(BaseModel):
+   note_text = str
+
+
 class InsightAlignmentCheckRequest(BaseModel):
     herd_name: str
     herd_description: str

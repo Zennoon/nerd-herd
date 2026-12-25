@@ -3,11 +3,11 @@ from typing import Annotated
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Form
-
 from models.insight_models import (
   HerdNSFWCheckRequest,
   InsightAlignmentCheckRequest,
   InsightNSFWCheckRequest,
+  NoteNSFWCheckRequest,
 )
 from moderators.alignment_moderator import AlignmentModerator
 from moderators.clip_moderator import ClipModerator
@@ -33,7 +33,9 @@ app = FastAPI(lifespan=lifespan)
 
 @app.post("/herds/detect_nsfw")
 async def detect_herd_nsfw(
-  herd_info: Annotated[HerdNSFWCheckRequest, Form(media_type="multipart/form-data")],
+  herd_info: Annotated[
+    HerdNSFWCheckRequest, Form(media_type="multipart/form-data")
+  ],
 ):
   print(herd_info)
   omni_result = await omni_moderator.detect_herd_nsfw(herd_info)
@@ -44,7 +46,9 @@ async def detect_herd_nsfw(
 
 @app.post("/insights/check_alignment")
 async def check_insight_alignment(
-  insight_info: Annotated[InsightAlignmentCheckRequest, Form(media_type="multipart/form-data")],
+  insight_info: Annotated[
+    InsightAlignmentCheckRequest, Form(media_type="multipart/form-data")
+  ],
 ):
   result = await alignment_moderator.check_insight_alignment(insight_info)
   return result
@@ -52,7 +56,9 @@ async def check_insight_alignment(
 
 @app.post("/insights/detect_nsfw")
 async def detect_insight_nsfw(
-  insight_info: Annotated[InsightNSFWCheckRequest, Form(media_type="multipart/form-data")],
+  insight_info: Annotated[
+    InsightNSFWCheckRequest, Form(media_type="multipart/form-data")
+  ],
 ):
   omni_result = await omni_moderator.detect_insight_nsfw(insight_info)
   clip_result = await clip_moderator.detect_image_context(
@@ -62,3 +68,14 @@ async def detect_insight_nsfw(
     insight_info.insight_text
   )
   return {"omni": omni_result, "clip": clip_result, "detoxify": detoxify_result}
+
+
+@app.post("/notes/detect_nsfw")
+async def detect_note_nsfw(
+  note_info: Annotated[
+    NoteNSFWCheckRequest, Form(media_type="multipart/form-data")
+  ],
+):
+  omni_result = await omni_moderator.detect_note_nsfw(note_info)
+  detoxify_result = detoxify_moderator.detect_text_nsfw(note_info.note_text)
+  return {"omni": omni_result, "detoxify": detoxify_result}
